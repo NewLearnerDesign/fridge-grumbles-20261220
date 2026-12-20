@@ -1,35 +1,44 @@
 #!/usr/bin/env python3
-"""What the fridge grumbles at 2 AM (max 139 chars).
+"""Fridge grumbles entry.
 
-Judge-first: cold voice taking stock, specific 2 AM behaviour,
-twist at the end. Writes entry.txt to the grader output dir
-when set, else next to this file.
+Voice: the appliance as tired roommate. Four openings, nothing
+taken, and the fridge ends up feeling like the empty one. The
+reversal is the whole joke, so the line stays plain.
 """
 import os
 
-LINE = (
+LIMIT = 139
+GRUMBLE = (
     "2 AM again: you opened me four times, took nothing, "
     "and somehow I'm the one who's empty."
 )
-assert len(LINE) <= 139, len(LINE)
 
 
-def main():
-    out_dir = (os.environ.get("MAKEFUN_OUTPUT_DIR")
-               or os.environ.get("OUTPUT_DIR"))
-    if out_dir:
-        os.makedirs(out_dir, exist_ok=True)
-        targets = [os.path.join(out_dir, "entry.txt"),
-                   os.path.join(out_dir, "line.txt")]
+def sanity(line):
+    assert line.startswith("2 AM"), "the hour sets the scene"
+    assert "four times" in line, "the count is the grievance"
+    assert len(line) <= LIMIT, f"{len(line)} chars over the {LIMIT} cap"
+    return line
+
+
+def destinations():
+    grader_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.environ.get("OUTPUT_DIR")
+    if grader_dir:
+        os.makedirs(grader_dir, exist_ok=True)
+        yield os.path.join(grader_dir, "entry.txt")
+        yield os.path.join(grader_dir, "line.txt")
     else:
-        here = os.path.dirname(os.path.abspath(__file__))
-        targets = [os.path.join(here, "entry.txt")]
-    for path in targets:
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(LINE + "\n")
+        yield os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
+
+
+def run():
+    line = sanity(GRUMBLE)
+    for path in destinations():
+        with open(path, "w", encoding="utf-8") as sink:
+            sink.write(line + "\n")
         os.chmod(path, 0o644)
-    print(LINE)
+    print(line)
 
 
 if __name__ == "__main__":
-    main()
+    run()
